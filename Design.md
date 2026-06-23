@@ -188,7 +188,7 @@ Packed hex `$yyxx` coordinates exist in three spaces:
   `$0000` = bottom left of playfield of `land`ed blocks.
 - **Canvasspace `th-c`:** `0 <= y <= 20, 0 <= x <= 14` <br>
   `$0000` = screen row 22 column 13 near bottom left of main
-  21x19 canvas, corresponding to well origin. Hold and next
+  22x21 canvas, corresponding to well origin. Hold and next
   queue are on the right `11 <= x <= 14`.
 
 ![Canvas/piece origins encircled.](shots/origins.png)
@@ -497,13 +497,13 @@ updates happen right after the scanline passes. Tradeoffs:
   fill  swap 40- swap loop  drop ;
 : bg ( -) 0 $d020 ( black bg+border ) !
   11 $286 ( gray fg ) c! page
-  tilemem 38 ( origin 1down2left ) +
-  19 21 rect 2+ #10 3 rect drop ;
+  tilemem 34 ( origin 1down6left ) +
+  22 21 rect 6 + #10 3 rect drop ;
 ```
 
 The reverse-video spaces `$a0` make pleasant squares and also
 are ignored by the interpreter to make testing and
-experimenting easier. Above the main 21x19 canvas is an extra
+experimenting easier. Above the main 22x21 canvas is an extra
 3x10 area for pieces to rotate into, usually invisible because
 the empty well is painted onto it.
 

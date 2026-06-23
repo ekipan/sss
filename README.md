@@ -32,7 +32,7 @@ tinker with the live game state in the interpreter.
 - **S F** - Shift left and right.
 - **E D** - Hard drop, soft drop.
 - **J K** - Rotate left and right.
-- **L** - Store piece in hold slot on bottom right.
+- **L** - Store piece in hold slot.
 - Anything else - Pause game and return to Forth.
 
 My own strong preference. See input rationale for a(n

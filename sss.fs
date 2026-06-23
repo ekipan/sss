@@ -37,16 +37,16 @@ create bx  $d020 eor, $d020 sta, rts,
   key? if 1 $28b c! key ;then 0 ;
 : entropy ( -u) $a1 @ dup 0= + ;
 
-13 22 ( col row ) 40* + dup    \ screen
+15 22 ( col row ) 40* + dup    \ screen
 $d800 + constant colormem \ bottom left
 $0400 + constant tilemem  \ of well.
-\ bg canvas, middle of 25x40 screen:
+\ bg canvas, middle of 40x25 screen:
 : rect ( awh-a) 0 do  2dup $a0 ( rvbl )
   fill  swap 40- swap loop  drop ;
 : bg ( -) 0 $d020 ( black bg+border ) !
   11 $286 ( gray fg ) c! page
-  tilemem 38 ( origin 1down2left ) +
-  19 21 rect 2+ #10 3 rect drop ;
+  tilemem 34 ( origin 1down6left ) +
+  22 21 rect 6 + #10 3 rect drop ;
 \ paint well, plot piece, rub slot:
 : p+ ( aa-aa) 2dup #10 move >10+> 40- ;
 8 profile \ move one row of well.
@@ -56,7 +56,7 @@ $0400 + constant tilemem  \ of well.
 : p! ( pc-c) dup rot th-c c! ;
 : plot ( ppppc-) p! p! p! p! drop ;
 : rub ( p-) th-c 2 - dup 4 erase 40-
-  4 erase ; \ 2x4 slots beside well.
+  4 erase ; \ 4x2 slots beside well.
 
 \ zp: w = temp, lsb/msb,x = stack.
 : w! ( a-) [ lsb ldy,x w sty, msb ldy,x
@@ -130,7 +130,7 @@ b: 01 02 11 12  01 02 11 12  \ ox
 
 : var+ ( au'-a) over value + ;
 $cc00 \ global game variables:
-230 var+ well \ 23x10 playfield.
+230 var+ well \ 10x23 playfield.
 0 var+ roof   \ address after. values:
 \ 0 empty, 1 marked, 2-8 block colors.
 2 var+ pos   \ $yyxx from bottom left.
@@ -200,7 +200,7 @@ create old 5 , 0 , \ (pts) to erase.
   #del d? if noted piece 0* plot then
   #curr d? if note curr piece plot then
   #queue d? if 1 $110d q q q 2drop then
-  #held d? if held@ $050d slot then
+  #held d? if held@ $1225 slot then
   0 dirty ! ;  6 profile
 : dd ( -) #all d! draw ;
 
