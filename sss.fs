@@ -1,5 +1,6 @@
 \ \ soviet stacker for durexforth.
 \ readers: ctrl-f "a piece is".
+\ convention: (ab-c) = ( a b -- c )
 \ numbered 6->1 for compile countdown.
 
 marker --sss--  decimal
@@ -30,37 +31,39 @@ create bx  $d020 eor, $d020 sta, rts,
 : prof ( enable-time-profiling? -- )
   if $4d else $60 then bx c! ;  0 prof
 
-: sync ( -) [ 215 lda,# $d012 cmp, \ hw
-  -5 bne, ] ;  6 profile \ de-flicker.
-: kbinit ( -) $b80 $28a ! 0 $c6 c! ;
-: kbpoll ( -c; w/ fast repeat hack.)
-  key? if 1 $28b c! key ;then 0 ;
-: entropy ( -u) $a1 @ dup 0= + ;
+: entropy ( -u) $a1 @ dup 0= + ;   \ hw
+: kbinit ( -) $b80 $28a ( allkeys+11f
+  repeat ) ! 0 $c6 ( empty buf ) c! ;
+: kbpoll ( -c) key? if 1 $28b
+  ( 1f delay ) c! key ;then 0 ;
+: sync ( -; de-flicker.) [ 215 lda,#
+  $d012 cmp, -5 bne, ] ;  6 profile
 
 15 22 ( col row ) 40* + dup    \ screen
 $d800 + constant colormem \ bottom left
 $0400 + constant tilemem  \ of well.
-\ bg canvas, middle of 40x25 screen:
 : rect ( awh-a) 0 do  2dup $a0 ( rvbl )
   fill  swap 40- swap loop  drop ;
-: bg ( -) 0 $d020 ( black bg+border ) !
+: bg ( -; canvas in screen middle.)
+  0 $d020 ( black bg+border ) !
   11 $286 ( gray fg ) c! page
   tilemem 34 ( origin 1down6left ) +
   22 21 rect 6 + #10 3 rect drop ;
+
 \ paint well, plot piece, rub slot:
-: p+ ( aa-aa) 2dup #10 move >10+> 40- ;
-8 profile \ move one row of well.
-: paint ( aa-) >r colormem begin p+
-  over r@ = until  rdrop 2drop ;
+: p+ ( aa-aa; move one row of well.)
+  2dup #10 move >10+> 40- ; 8 profile
+: paint ( aa-) >r colormem begin
+  p+ over r@ = until  rdrop 2drop ;
 : th-c ( p-a) split 40* - colormem + ;
 : p! ( pc-c) dup rot th-c c! ;
 : plot ( ppppc-) p! p! p! p! drop ;
-: rub ( p-) th-c 2 - dup 4 erase 40-
-  4 erase ; \ 4x2 slots beside well.
+: rub ( p-; next pieces 4x2 slot.)
+  th-c 2 - dup 4 erase 40- 4 erase ;
 
 \ zp: w = temp, lsb/msb,x = stack.
-: w! ( a-) [ lsb ldy,x w sty, msb ldy,x
-  w 1+ sty, inx, 0 ldy,# ] ; \ ptr>zp.
+: w! ( a-; ptr>zp.) [ lsb ldy,x w sty,
+  msb ldy,x w 1+ sty, inx, 0 ldy,# ] ;
 : b@ ( p -- p+a@ p ; a+=2.) dup [ clc,
   w lda,(y) iny, lsb 1+ dup adc,x sta,x
   w lda,(y) iny, msb 1+ dup adc,x sta,x
